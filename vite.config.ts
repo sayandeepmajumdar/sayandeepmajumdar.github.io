@@ -40,23 +40,13 @@ export default defineConfig({
             res.end();
             return;
           }
-          if (url === '/yatra') {
-            res.writeHead(301, { Location: '/yatra/' });
-            res.end();
-            return;
-          }
-          if (url === '/itihaas' || url === '/history') {
-            res.writeHead(301, { Location: '/itihaas/' });
-            res.end();
-            return;
-          }
-          if (url === '/vigyan' || url === '/science') {
-            res.writeHead(301, { Location: '/vigyan/' });
-            res.end();
-            return;
-          }
-          if (url === '/kernel-lab' || url === '/lab') {
+          if (url === '/kernel-lab') {
             res.writeHead(301, { Location: '/kernel-lab/' });
+            res.end();
+            return;
+          }
+          if (url === '/lab' || url === '/developerslab101') {
+            res.writeHead(301, { Location: '/developerslab101/' });
             res.end();
             return;
           }
@@ -67,21 +57,6 @@ export default defineConfig({
           }
           if (url.startsWith('/rasoi/') && !url.includes('.')) {
             req.url = '/rasoi/index.html';
-            next();
-            return;
-          }
-          if (url.startsWith('/yatra/') && !url.includes('.')) {
-            req.url = '/yatra/index.html';
-            next();
-            return;
-          }
-          if ((url.startsWith('/itihaas/') || url.startsWith('/history/')) && !url.includes('.')) {
-            req.url = '/itihaas/index.html';
-            next();
-            return;
-          }
-          if ((url.startsWith('/vigyan/') || url.startsWith('/science/')) && !url.includes('.')) {
-            req.url = '/vigyan/index.html';
             next();
             return;
           }
@@ -111,23 +86,13 @@ export default defineConfig({
             res.end();
             return;
           }
-          if (url === '/yatra') {
-            res.writeHead(301, { Location: '/yatra/' });
-            res.end();
-            return;
-          }
-          if (url === '/itihaas' || url === '/history') {
-            res.writeHead(301, { Location: '/itihaas/' });
-            res.end();
-            return;
-          }
-          if (url === '/vigyan' || url === '/science') {
-            res.writeHead(301, { Location: '/vigyan/' });
-            res.end();
-            return;
-          }
-          if (url === '/kernel-lab' || url === '/lab') {
+          if (url === '/kernel-lab') {
             res.writeHead(301, { Location: '/kernel-lab/' });
+            res.end();
+            return;
+          }
+          if (url === '/lab' || url === '/developerslab101') {
+            res.writeHead(301, { Location: '/developerslab101/' });
             res.end();
             return;
           }
@@ -138,21 +103,6 @@ export default defineConfig({
           }
           if (url.startsWith('/rasoi/') && !url.includes('.')) {
             req.url = '/rasoi/index.html';
-            next();
-            return;
-          }
-          if (url.startsWith('/yatra/') && !url.includes('.')) {
-            req.url = '/yatra/index.html';
-            next();
-            return;
-          }
-          if ((url.startsWith('/itihaas/') || url.startsWith('/history/')) && !url.includes('.')) {
-            req.url = '/itihaas/index.html';
-            next();
-            return;
-          }
-          if ((url.startsWith('/vigyan/') || url.startsWith('/science/')) && !url.includes('.')) {
-            req.url = '/vigyan/index.html';
             next();
             return;
           }
@@ -214,75 +164,6 @@ export default defineConfig({
             return result;
           }
 
-          if (ctx.filename.includes('yatra/index.html')) {
-            let result = html;
-            result = result.replace(
-              /\s*<script\s+type="module"[^>]*src="\/assets\/yatra\/[^"]*"[^>]*><\/script>/g,
-              ''
-            );
-            result = result.replace(
-              /\s*<link\s+rel="modulepreload"[^>]*href="\/assets\/[^"]*"[^>]*>/g,
-              ''
-            );
-            result = result.replace(
-              /\s*<link\s+rel="stylesheet"[^>]*href="\/assets\/yatra\/[^"]*"[^>]*>/g,
-              ''
-            );
-            if (!result.includes('/src/yatra/main.tsx')) {
-              result = result.replace(
-                '</head>',
-                '  <script type="module" src="/src/yatra/main.tsx"></script>\n</head>'
-              );
-            }
-            return result;
-          }
-
-          if (ctx.filename.includes('itihaas/index.html')) {
-            let result = html;
-            result = result.replace(
-              /\s*<script\s+type="module"[^>]*src="\/assets\/itihaas\/[^"]*"[^>]*><\/script>/g,
-              ''
-            );
-            result = result.replace(
-              /\s*<link\s+rel="modulepreload"[^>]*href="\/assets\/[^"]*"[^>]*>/g,
-              ''
-            );
-            result = result.replace(
-              /\s*<link\s+rel="stylesheet"[^>]*href="\/assets\/itihaas\/[^"]*"[^>]*>/g,
-              ''
-            );
-            if (!result.includes('/src/itihaas/main.tsx')) {
-              result = result.replace(
-                '</head>',
-                '  <script type="module" src="/src/itihaas/main.tsx"></script>\n</head>'
-              );
-            }
-            return result;
-          }
-
-          if (ctx.filename.includes('vigyan/index.html')) {
-            let result = html;
-            result = result.replace(
-              /\s*<script\s+type="module"[^>]*src="\/assets\/vigyan\/[^"]*"[^>]*><\/script>/g,
-              ''
-            );
-            result = result.replace(
-              /\s*<link\s+rel="modulepreload"[^>]*href="\/assets\/[^"]*"[^>]*>/g,
-              ''
-            );
-            result = result.replace(
-              /\s*<link\s+rel="stylesheet"[^>]*href="\/assets\/vigyan\/[^"]*"[^>]*>/g,
-              ''
-            );
-            if (!result.includes('/src/vigyan/main.tsx')) {
-              result = result.replace(
-                '</head>',
-                '  <script type="module" src="/src/vigyan/main.tsx"></script>\n</head>'
-              );
-            }
-            return result;
-          }
-
           if (ctx.filename.includes('kernel-lab/index.html')) {
             let result = html;
             result = result.replace(
@@ -320,12 +201,6 @@ export default defineConfig({
     port: 3000,
     open: false,
     strictPort: false,
-    proxy: {
-      '/world-explorer': {
-        target: 'http://localhost:3001',
-        changeOrigin: true,
-      },
-    },
   },
   build: {
     outDir: 'dist',
@@ -336,9 +211,6 @@ export default defineConfig({
       input: {
         tools: path.resolve(__dirname, 'tools/index.html'),
         rasoi: path.resolve(__dirname, 'rasoi/index.html'),
-        yatra: path.resolve(__dirname, 'yatra/index.html'),
-        itihaas: path.resolve(__dirname, 'itihaas/index.html'),
-        vigyan: path.resolve(__dirname, 'vigyan/index.html'),
         kernelLab: path.resolve(__dirname, 'kernel-lab/index.html'),
       },
       output: {
@@ -349,15 +221,6 @@ export default defineConfig({
           if (chunkInfo.name === 'rasoi') {
             return 'assets/rasoi/rasoi-[hash].js';
           }
-          if (chunkInfo.name === 'yatra') {
-            return 'assets/yatra/yatra-[hash].js';
-          }
-          if (chunkInfo.name === 'itihaas') {
-            return 'assets/itihaas/itihaas-[hash].js';
-          }
-          if (chunkInfo.name === 'vigyan') {
-            return 'assets/vigyan/vigyan-[hash].js';
-          }
           return 'assets/toolbox/toolbox-[hash].js';
         },
         chunkFileNames: (chunkInfo) => {
@@ -366,15 +229,6 @@ export default defineConfig({
           }
           if (chunkInfo.name.includes('rasoi')) {
             return 'assets/rasoi/[name]-[hash].js';
-          }
-          if (chunkInfo.name.includes('yatra')) {
-            return 'assets/yatra/[name]-[hash].js';
-          }
-          if (chunkInfo.name.includes('itihaas')) {
-            return 'assets/itihaas/[name]-[hash].js';
-          }
-          if (chunkInfo.name.includes('vigyan')) {
-            return 'assets/vigyan/[name]-[hash].js';
           }
           return 'assets/toolbox/[name]-[hash].js';
         },
@@ -385,15 +239,6 @@ export default defineConfig({
           }
           if (name.includes('rasoi')) {
             return 'assets/rasoi/[name]-[hash].[ext]';
-          }
-          if (name.includes('yatra')) {
-            return 'assets/yatra/[name]-[hash].[ext]';
-          }
-          if (name.includes('itihaas')) {
-            return 'assets/itihaas/[name]-[hash].[ext]';
-          }
-          if (name.includes('vigyan')) {
-            return 'assets/vigyan/[name]-[hash].[ext]';
           }
           return 'assets/toolbox/[name]-[hash].[ext]';
         },

@@ -18,7 +18,14 @@ const destAssetsAstro = path.join(rootDir, 'assets', 'astro');
 // 1. Copy generated root index.html
 fs.copyFileSync(path.join(astroDist, 'index.html'), destIndex);
 
-// 2. Copy generated lab hub page
+// 2. Copy generated DevelopersLab101 hub & legacy /lab/ redirect
+const destDevLab = path.join(rootDir, 'developerslab101');
+const srcDevLab = path.join(astroDist, 'developerslab101');
+if (fs.existsSync(srcDevLab)) {
+  fs.mkdirSync(destDevLab, { recursive: true });
+  fs.cpSync(srcDevLab, destDevLab, { recursive: true });
+}
+
 const destLab = path.join(rootDir, 'lab');
 const srcLab = path.join(astroDist, 'lab');
 if (fs.existsSync(srcLab)) {

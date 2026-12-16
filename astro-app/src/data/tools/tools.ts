@@ -1117,29 +1117,6 @@ export const TOOLS: Tool[] = [
     localProcessing: true,
     badge: 'Recipes & Food',
   },
-  {
-    id: 'yatra',
-    name: 'YATRA — Interactive India Travel Discovery',
-    slug: 'yatra',
-    description: 'Explore 100+ authentic Indian destinations on an interactive SVG map with real-time animated flight paths, regional highlights, travel styles, and client-side itinerary discovery.',
-    category: 'productivity',
-    secondaryCategories: ['developer'],
-    icon: 'Compass',
-    tags: [
-      'travel',
-      'india travel',
-      'interactive map',
-      'svg map',
-      'flight paths',
-      'destinations',
-      'itinerary',
-      'explore india',
-      'yatra'
-    ],
-    popular: true,
-    localProcessing: true,
-    badge: 'Travel & Discovery',
-  },
 ];
 
 export const TOOLS_BY_ID = new Map<string, Tool>(

@@ -10,7 +10,7 @@ const astroDir = path.join(rootDir, 'astro-app');
 const astroDist = path.join(astroDir, 'dist');
 
 console.log('====================================================');
-console.log('  Unified Astro Master Build (All 8 Sections)');
+console.log('  Unified Astro Master Build (All Sections)');
 console.log('====================================================');
 
 const startTime = Date.now();
@@ -36,33 +36,23 @@ function deployDir(srcRel, destRel) {
 fs.copyFileSync(path.join(astroDist, 'index.html'), path.join(rootDir, 'index.html'));
 console.log('  ✓ Root portfolio deployed to index.html');
 
-// Lab
+// DevelopersLab101 (Platform Hub) & legacy /lab/ redirect
+deployDir('developerslab101', 'developerslab101');
+console.log('  ✓ DevelopersLab101 deployed to developerslab101/');
+
 deployDir('lab', 'lab');
-console.log('  ✓ Lab hub deployed to lab/');
-
-// Itihaas
-deployDir('itihaas', 'itihaas');
-console.log('  ✓ Itihaas deployed to itihaas/');
-
-// Vigyan
-deployDir('vigyan', 'vigyan');
-console.log('  ✓ Vigyan deployed to vigyan/');
+console.log('  ✓ Legacy /lab/ redirect deployed to lab/');
 
 // Rasoi
 deployDir('rasoi', 'rasoi');
 console.log('  ✓ Rasoi deployed to rasoi/');
 
-// Yatra
-deployDir('yatra', 'yatra');
-console.log('  ✓ Yatra deployed to yatra/');
-
 // Tools (Toolzy)
 deployDir('tools', 'tools');
 console.log('  ✓ Toolzy deployed to tools/');
 
-// Games (ArcadeLab - preserves all 17 standalone games)
-deployDir('games', 'games');
-console.log('  ✓ ArcadeLab deployed to games/ (all 17 standalone games preserved)');
+// Games (Brain Amaze standalone static site at games/ is preserved)
+console.log('  ✓ Brain Amaze standalone static site preserved at games/');
 
 // Mathlify (deploy and generate dual .html files)
 const mathlifySrc = path.join(astroDist, 'mathlify');
@@ -95,4 +85,4 @@ fs.writeFileSync(path.join(rootDir, '.nojekyll'), '', 'utf8');
 
 const duration = ((Date.now() - startTime) / 1000).toFixed(1);
 console.log('\n[3/3] Build & Deployment Finished Successfully!');
-console.log(`✨ Total time: ${duration}s across all 8 static sections.\n`);
+console.log(`✨ Total time: ${duration}s across all static sections.\n`);
