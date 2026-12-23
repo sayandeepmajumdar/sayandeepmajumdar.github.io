@@ -15,8 +15,8 @@ console.log('====================================================');
 
 const startTime = Date.now();
 
-// 1. Run single Astro SSG build
-console.log('\n[1/3] Compiling Astro SSG bundle across all sections...');
+// 1. Run single Astro SSG build for sub-sections
+console.log('\n[1/3] Compiling Astro SSG bundle across sub-sections...');
 execSync('npm run build', { cwd: astroDir, stdio: 'inherit' });
 
 // 2. Deploy all sections to repository root
@@ -32,13 +32,11 @@ function deployDir(srcRel, destRel) {
   }
 }
 
-// Portfolio
-fs.copyFileSync(path.join(astroDist, 'index.html'), path.join(rootDir, 'index.html'));
-console.log('  ✓ Root portfolio deployed to index.html');
+// Root index.html is maintained directly as the self-contained main branding website
+console.log('  ✓ Preserving self-contained root index.html');
 
-// DevelopersLab101 (Platform Hub) & legacy /lab/ redirect
-deployDir('developerslab101', 'developerslab101');
-console.log('  ✓ DevelopersLab101 deployed to developerslab101/');
+// DevelopersLab101 (self-contained hub preserved) & legacy /lab/ redirect
+console.log('  ✓ Preserving self-contained developerslab101/index.html');
 
 deployDir('lab', 'lab');
 console.log('  ✓ Legacy /lab/ redirect deployed to lab/');

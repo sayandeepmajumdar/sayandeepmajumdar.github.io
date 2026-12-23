@@ -8,24 +8,16 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const astroDir = path.join(rootDir, 'astro-app');
 
-console.log('--- Building Astro Portfolio (Root index.html) ---');
+console.log('--- Building Astro Sub-Routes (DevelopersLab101 & /lab/) ---');
 execSync('npm run build', { cwd: astroDir, stdio: 'inherit' });
 
 const astroDist = path.join(astroDir, 'dist');
-const destIndex = path.join(rootDir, 'index.html');
 const destAssetsAstro = path.join(rootDir, 'assets', 'astro');
 
-// 1. Copy generated root index.html
-fs.copyFileSync(path.join(astroDist, 'index.html'), destIndex);
+// Root index.html is maintained directly in the repository root (self-contained).
+console.log('  ✓ Preserving self-contained root index.html');
 
-// 2. Copy generated DevelopersLab101 hub & legacy /lab/ redirect
-const destDevLab = path.join(rootDir, 'developerslab101');
-const srcDevLab = path.join(astroDist, 'developerslab101');
-if (fs.existsSync(srcDevLab)) {
-  fs.mkdirSync(destDevLab, { recursive: true });
-  fs.cpSync(srcDevLab, destDevLab, { recursive: true });
-}
-
+// Self-contained developerslab101/index.html is preserved; only refresh legacy /lab/ redirect.
 const destLab = path.join(rootDir, 'lab');
 const srcLab = path.join(astroDist, 'lab');
 if (fs.existsSync(srcLab)) {
@@ -40,4 +32,4 @@ fs.cpSync(path.join(astroDist, 'assets', 'astro'), destAssetsAstro, { recursive:
 // 4. Ensure .nojekyll exists
 fs.writeFileSync(path.join(rootDir, '.nojekyll'), '', 'utf8');
 
-console.log('✓ Successfully deployed Astro Portfolio to root index.html, lab/, and assets/astro/');
+console.log('✓ Successfully deployed Astro sub-routes (developerslab101/, lab/, and assets/astro/) while preserving root index.html');
