@@ -2366,7 +2366,9 @@
             }
 
             function unlockForClick() {
-              if (userMuted || !AudioCtx) return;
+              if (userMuted) return;
+              ensureSfxElements();
+              if (!AudioCtx) return;
               if (!ensureGraph()) return;
               if (ctx.state !== 'running') {
                 try {
@@ -2380,103 +2382,47 @@
               }
             }
 
-            function playRocketLaunch(xNorm) {
-              if (!canPlaySfx()) return;
+            var rocketSfx = null;
+            var bombSfx = null;
+
+            function ensureSfxElements() {
+              if (!rocketSfx && typeof Audio === 'function') {
+                try {
+                  rocketSfx = new Audio('/assets/audio/rocket.mp3');
+                  rocketSfx.preload = 'auto';
+                  rocketSfx.volume = 0.92;
+                } catch (e) {}
+              }
+              if (!bombSfx && typeof Audio === 'function') {
+                try {
+                  bombSfx = new Audio('/assets/audio/bomb.mp3');
+                  bombSfx.preload = 'auto';
+                  bombSfx.volume = 1.0;
+                } catch (e) {}
+              }
+            }
+
+            function stopSfxElements() {
               try {
-                var now = ctx.currentTime + 0.004;
-                var panVal = ((typeof xNorm === 'number' ? xNorm : 0.5) - 0.5) * 1.25;
-                var pan = makePan(panVal);
-                pan.connect(sfxBus || dryBus);
-                if (hasConvolver && reverbSend) pan.connect(reverbSend);
+                if (rocketSfx) { rocketSfx.pause(); rocketSfx.currentTime = 0; }
+              } catch (e) {}
+              try {
+                if (bombSfx) { bombSfx.pause(); bombSfx.currentTime = 0; }
+              } catch (e) {}
+            }
 
-                // 1. Cardboard mortar launch "THOOMP!" kick
-                var thump = ctx.createOscillator();
-                thump.type = 'sine';
-                thump.frequency.setValueAtTime(175 + Math.random() * 28, now);
-                thump.frequency.exponentialRampToValueAtTime(52, now + 0.12);
-                var tGain = ctx.createGain();
-                tGain.gain.setValueAtTime(0.0001, now);
-                tGain.gain.linearRampToValueAtTime(0.32, now + 0.006);
-                tGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-                thump.connect(tGain);
-                tGain.connect(pan);
-                thump.start(now);
-                thump.stop(now + 0.18);
-
-                // 2. Real gritty black-powder propellant rush (pink noise + sputter flutter LFO)
-                var pb = getPinkBuffer();
-                if (pb) {
-                  var bodySrc = ctx.createBufferSource();
-                  bodySrc.buffer = pb;
-                  bodySrc.loop = true;
-                  var bodyBp = ctx.createBiquadFilter();
-                  bodyBp.type = 'bandpass';
-                  bodyBp.Q.value = 0.85;
-                  bodyBp.frequency.setValueAtTime(280, now);
-                  bodyBp.frequency.exponentialRampToValueAtTime(980, now + 0.96);
-
-                  var flutter = ctx.createOscillator();
-                  flutter.type = 'sawtooth';
-                  flutter.frequency.value = 23 + Math.random() * 8;
-                  var flutterAmt = ctx.createGain();
-                  flutterAmt.gain.value = 0.14;
-
-                  var bGain = ctx.createGain();
-                  bGain.gain.setValueAtTime(0.0001, now);
-                  bGain.gain.linearRampToValueAtTime(0.55, now + 0.06);
-                  bGain.gain.exponentialRampToValueAtTime(0.34, now + 0.65);
-                  bGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.08);
-
-                  flutter.connect(flutterAmt);
-                  flutterAmt.connect(bGain.gain);
-                  bodySrc.connect(bodyBp);
-                  bodyBp.connect(bGain);
-                  bGain.connect(pan);
-                  bodySrc.start(now, Math.random() * 0.6, 1.12);
-                  flutter.start(now);
-                  flutter.stop(now + 1.12);
-                  bodySrc.stop(now + 1.12);
-
-                  // 3. Bright high-frequency nozzle hiss streaking upward
-                  var sSrc = ctx.createBufferSource();
-                  sSrc.buffer = pb;
-                  var sBp = ctx.createBiquadFilter();
-                  sBp.type = 'bandpass';
-                  sBp.Q.value = 2.2;
-                  sBp.frequency.setValueAtTime(1100, now);
-                  sBp.frequency.exponentialRampToValueAtTime(3600, now + 0.88);
-                  var sGain = ctx.createGain();
-                  sGain.gain.setValueAtTime(0.0001, now);
-                  sGain.gain.linearRampToValueAtTime(0.28, now + 0.1);
-                  sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.98);
-                  sSrc.connect(sBp);
-                  sBp.connect(sGain);
-                  sGain.connect(pan);
-                  sSrc.start(now, Math.random() * 0.5, 1.02);
-                  sSrc.stop(now + 1.02);
-                }
-
-                // 4. Tiny realistic fuse sputter crackles trailing behind the rocket
-                var nb = getNoiseBuffer();
-                if (nb) {
-                  for (var sp = 0; sp < 5; sp++) {
-                    var st = now + 0.12 + sp * 0.16 + Math.random() * 0.08;
-                    var fSrc = ctx.createBufferSource();
-                    fSrc.buffer = nb;
-                    var hp = ctx.createBiquadFilter();
-                    hp.type = 'highpass';
-                    hp.frequency.value = 2400 + Math.random() * 2000;
-                    var fg = ctx.createGain();
-                    fg.gain.setValueAtTime(0.0001, st);
-                    fg.gain.linearRampToValueAtTime(0.11, st + 0.003);
-                    fg.gain.exponentialRampToValueAtTime(0.0001, st + 0.032);
-                    fSrc.connect(hp);
-                    hp.connect(fg);
-                    fg.connect(pan);
-                    fSrc.start(st, Math.random() * 0.5, 0.05);
-                    fSrc.stop(st + 0.05);
-                  }
-                }
+            function playRocketLaunch(xNorm, isVolley) {
+              if (userMuted) return;
+              try {
+                ensureSfxElements();
+                if (!rocketSfx) return;
+                // Avoid stacking multiple whistles over the 2026 volley
+                if (!isVolley && !rocketSfx.paused) return;
+                rocketSfx.pause();
+                rocketSfx.currentTime = 0;
+                rocketSfx.volume = isVolley ? 0.95 : 0.45;
+                var p = rocketSfx.play();
+                if (p && typeof p.catch === 'function') p.catch(function () {});
               } catch (e) {}
             }
 
@@ -2509,123 +2455,33 @@
             }
 
             function playBoom(xNorm, isHero) {
-              if (!canPlaySfx()) return;
+              if (userMuted || !isHero) return;
               try {
-                var now = ctx.currentTime + 0.003;
-                var outBus = sfxBus || dryBus;
-                var pan = makePan(((typeof xNorm === 'number' ? xNorm : 0.5) - 0.5) * 0.8);
-                pan.connect(outBus);
+                ensureSfxElements();
 
-                // Cut normal ambient music completely off during the bomb blast & rolling thunder
-                if (isHero && masterGain && isPlaying && !userMuted) {
+                // Cut rising rocket whistle cleanly into the bomb detonation
+                if (rocketSfx) {
+                  rocketSfx.pause();
+                  rocketSfx.currentTime = 0;
+                }
+
+                // Cut normal ambient music completely off during the real bomb sound
+                if (ctx && masterGain && isPlaying && !userMuted) {
+                  var now = ctx.currentTime + 0.002;
                   var curM = Math.max(0.0001, masterGain.gain.value);
                   masterGain.gain.cancelScheduledValues(now);
                   masterGain.gain.setValueAtTime(curM, now);
-                  masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.012);
-                  masterGain.gain.setValueAtTime(0.0001, now + 2.55);
-                  masterGain.gain.linearRampToValueAtTime(0.58, now + 3.9);
+                  masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.015);
+                  masterGain.gain.setValueAtTime(0.0001, now + 2.4);
+                  masterGain.gain.linearRampToValueAtTime(0.58, now + 3.6);
                 }
 
-                var bb = getBrownBuffer();
-                var pb = getPinkBuffer();
-                var nb = getNoiseBuffer();
-
-                // Helper to fire one authentic deep mortar blast burst (used for main + outdoor slapback echoes)
-                function fireBlastBurst(tStart, amp, maxFreq, dur, panAmt) {
-                  var bPan = makePan(panAmt);
-                  bPan.connect(outBus);
-
-                  // A. Raw pressure-wave chest thump (heavily saturated low sine)
-                  var th = ctx.createOscillator();
-                  th.type = 'sine';
-                  th.frequency.setValueAtTime(102, tStart);
-                  th.frequency.exponentialRampToValueAtTime(24, tStart + Math.min(0.45, dur * 0.35));
-                  var thGain = ctx.createGain();
-                  thGain.gain.setValueAtTime(0.0001, tStart);
-                  thGain.gain.linearRampToValueAtTime(0.88 * amp, tStart + 0.006);
-                  thGain.gain.exponentialRampToValueAtTime(0.0001, tStart + Math.min(0.65, dur * 0.55));
-                  th.connect(thGain);
-                  thGain.connect(bPan);
-                  th.start(tStart);
-                  th.stop(tStart + Math.min(0.7, dur * 0.6));
-
-                  // B. Deep roaring brown-noise outdoor explosion rumble
-                  if (bb) {
-                    var rSrc = ctx.createBufferSource();
-                    rSrc.buffer = bb;
-                    var lp = ctx.createBiquadFilter();
-                    lp.type = 'lowpass';
-                    lp.Q.value = 0.7;
-                    lp.frequency.setValueAtTime(maxFreq, tStart);
-                    lp.frequency.exponentialRampToValueAtTime(68, tStart + dur);
-
-                    var sh = typeof ctx.createWaveShaper === 'function' ? ctx.createWaveShaper() : null;
-                    if (sh) sh.curve = getBoomCurve();
-
-                    var rGain = ctx.createGain();
-                    rGain.gain.setValueAtTime(0.0001, tStart);
-                    rGain.gain.linearRampToValueAtTime(1.0 * amp, tStart + 0.008);
-                    rGain.gain.exponentialRampToValueAtTime(0.32 * amp, tStart + dur * 0.32);
-                    rGain.gain.exponentialRampToValueAtTime(0.0001, tStart + dur);
-
-                    rSrc.connect(lp);
-                    lp.connect(sh || rGain);
-                    if (sh) sh.connect(rGain);
-                    rGain.connect(bPan);
-                    rSrc.start(tStart, Math.random() * 0.4, dur + 0.06);
-                    rSrc.stop(tStart + dur + 0.08);
-                  }
-                }
-
-                // Main mortar detonation
-                var panPos = ((typeof xNorm === 'number' ? xNorm : 0.5) - 0.5) * 0.75;
-                fireBlastBurst(now, isHero ? 1.05 : 0.48, isHero ? 1900 : 1200, isHero ? 2.15 : 1.05, panPos);
-
-                // Sharp air-splitting supersonic "CRACK!" transient
-                if (pb) {
-                  var cSrc = ctx.createBufferSource();
-                  cSrc.buffer = pb;
-                  var cLp = ctx.createBiquadFilter();
-                  cLp.type = 'lowpass';
-                  cLp.frequency.value = isHero ? 7200 : 4800;
-                  var cGain = ctx.createGain();
-                  cGain.gain.setValueAtTime(0.0001, now);
-                  cGain.gain.linearRampToValueAtTime(isHero ? 1.05 : 0.52, now + 0.002);
-                  cGain.gain.exponentialRampToValueAtTime(0.0001, now + (isHero ? 0.14 : 0.09));
-                  cSrc.connect(cLp);
-                  cLp.connect(cGain);
-                  cGain.connect(pan);
-                  cSrc.start(now, Math.random() * 0.3, 0.2);
-                  cSrc.stop(now + 0.2);
-                }
-
-                if (isHero) {
-                  // Realistic distant building/sky slapback echoes (what makes outdoor fireworks sound REAL)
-                  fireBlastBurst(now + 0.19, 0.42, 720, 1.35, -0.58);
-                  fireBlastBurst(now + 0.44, 0.28, 460, 1.45, 0.62);
-
-                  // Authentic post-blast star crackle pops
-                  if (nb) {
-                    for (var c = 0; c < 14; c++) {
-                      var ct = now + 0.15 + Math.random() * 0.95;
-                      var kSrc = ctx.createBufferSource();
-                      kSrc.buffer = nb;
-                      var khp = ctx.createBiquadFilter();
-                      khp.type = 'highpass';
-                      khp.frequency.value = 2300 + Math.random() * 2600;
-                      var kg = ctx.createGain();
-                      kg.gain.setValueAtTime(0.0001, ct);
-                      kg.gain.linearRampToValueAtTime(0.18 + Math.random() * 0.16, ct + 0.003);
-                      kg.gain.exponentialRampToValueAtTime(0.0001, ct + 0.048 + Math.random() * 0.045);
-                      var kp = makePan((Math.random() - 0.5) * 1.4);
-                      kSrc.connect(khp);
-                      khp.connect(kg);
-                      kg.connect(kp);
-                      kp.connect(outBus);
-                      kSrc.start(ct, Math.random() * 0.6, 0.11);
-                      kSrc.stop(ct + 0.11);
-                    }
-                  }
+                if (bombSfx) {
+                  bombSfx.pause();
+                  bombSfx.currentTime = 0;
+                  bombSfx.volume = 1.0;
+                  var bp = bombSfx.play();
+                  if (bp && typeof bp.catch === 'function') bp.catch(function () {});
                 }
               } catch (e) {}
             }
@@ -3170,6 +3026,7 @@
 
             function stop() {
               detachUnlockListeners();
+              stopSfxElements();
               fadeOutAndSuspend(0.26, 300);
               if (userMuted) setButtonState('off');
             }
@@ -3183,6 +3040,7 @@
                 userMuted = true;
                 saveMuted(true);
                 detachUnlockListeners();
+                stopSfxElements();
                 fadeOutAndSuspend(0.45, 500);
                 setButtonState('off');
               }
@@ -3577,9 +3435,9 @@
 
               if (d.phase === 'rocket') {
                 anyAlive = true;
-                if (!d.soundLaunched) {
-                  d.soundLaunched = true;
-                  music.playRocketLaunch(d.x / Math.max(vw, 1));
+                if (!yearShow.rocketSoundPlayed) {
+                  yearShow.rocketSoundPlayed = true;
+                  music.playRocketLaunch(0.5, true);
                 }
                 var p = Math.min(localT / d.rocketDur, 1);
                 // Smooth bottom-to-top rocket ascent with slight ease-out deceleration at apex
