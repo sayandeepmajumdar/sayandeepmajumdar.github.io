@@ -333,6 +333,7 @@
       .install-btn {
         display: none;
         align-items: center;
+        justify-content: center;
         gap: 0.375rem;
         height: 2rem;
         padding-inline: 0.625rem;
@@ -344,6 +345,7 @@
         font-size: 0.6875rem;
         font-weight: 500;
         cursor: pointer;
+        flex-shrink: 0;
         transition: border-color 150ms ease, background-color 150ms ease;
       }
 
@@ -358,6 +360,125 @@
       .install-btn svg {
         width: 0.875rem;
         height: 0.875rem;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 639px) {
+        .install-btn {
+          width: 2rem;
+          padding-inline: 0;
+        }
+        .install-btn span {
+          display: none;
+        }
+      }
+
+      .mobile-install-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        height: 2.5rem;
+        margin-top: 0.75rem;
+        border: 1px solid var(--accent);
+        border-radius: 0.375rem;
+        background-color: transparent;
+        color: var(--accent);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .mobile-install-btn[hidden] {
+        display: none;
+      }
+
+      .mobile-install-btn svg {
+        width: 1rem;
+        height: 1rem;
+      }
+
+      /* ── Mobile PWA Install Help Modal ── */
+      .pwa-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 1rem;
+        background-color: rgba(0, 0, 0, 0.52);
+      }
+
+      @media (min-width: 640px) {
+        .pwa-modal {
+          align-items: center;
+        }
+      }
+
+      .pwa-modal[hidden] {
+        display: none;
+      }
+
+      .pwa-modal-card {
+        width: 100%;
+        max-width: 24rem;
+        padding: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        background-color: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      }
+
+      .pwa-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .pwa-modal-title {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .pwa-modal-close {
+        width: 1.85rem;
+        height: 1.85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 0.375rem;
+        background-color: var(--canvas);
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .pwa-modal-steps {
+        margin: 0.85rem 0 0;
+        padding-left: 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .pwa-modal-steps strong {
+        color: var(--ink);
+      }
+
+      .pwa-modal-note {
+        margin-top: 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--muted);
       }
 
       .theme-switch {
@@ -1160,9 +1281,33 @@
         <a href="/kernel-lab/" class="mobile-drawer-link">Kernel Lab</a>
         <a href="/games/" class="mobile-drawer-link">Brain Amaze</a>
         <a href="/rasoi/" class="mobile-drawer-link">Rasoi</a>
+        <button type="button" id="pwa-mobile-install-btn" class="mobile-install-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" x2="12" y1="15" y2="3"></line>
+          </svg>
+          <span>Install DevelopersLab101 App</span>
+        </button>
         <a href="/" class="mobile-drawer-cta">Back to Portfolio</a>
       </div>
     </header>
+
+    <!-- Mobile / iOS / Fallback PWA Install Guide Modal -->
+    <div id="pwa-install-modal" class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" hidden>
+      <div class="pwa-modal-card">
+        <div class="pwa-modal-head">
+          <h3 id="pwa-modal-title" class="pwa-modal-title">Install DevelopersLab101</h3>
+          <button type="button" id="pwa-modal-close" class="pwa-modal-close" aria-label="Close install instructions">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <ol id="pwa-modal-steps" class="pwa-modal-steps"></ol>
+        <p class="pwa-modal-note">Once installed, DevelopersLab101 opens fullscreen like a native app.</p>
+      </div>
+    </div>
 
     <main>
       <!-- Hero -->
@@ -1714,30 +1859,104 @@
           }
         }
 
-        // ── 7. PWA Install Prompt & Service Worker ──
+        // ── 7. PWA Install Prompt, Mobile Fallback & Service Worker ──
         var installBtn = document.getElementById('pwa-install-btn');
+        var mobileInstallBtn = document.getElementById('pwa-mobile-install-btn');
+        var pwaModal = document.getElementById('pwa-install-modal');
+        var pwaModalClose = document.getElementById('pwa-modal-close');
+        var pwaModalSteps = document.getElementById('pwa-modal-steps');
         var deferredPrompt = null;
+
+        var isStandalone =
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+
+        var ua = window.navigator.userAgent || '';
+        var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+        var isMobile = isIOS || /Android|Mobile/i.test(ua);
+
+        function setInstallButtonsVisible(visible) {
+          if (installBtn) installBtn.classList.toggle('is-visible', visible);
+          if (mobileInstallBtn) mobileInstallBtn.hidden = !visible;
+        }
+
+        function openInstallGuide() {
+          if (!pwaModal || !pwaModalSteps) return;
+          while (pwaModalSteps.firstChild) pwaModalSteps.removeChild(pwaModalSteps.firstChild);
+
+          var steps = isIOS
+            ? [
+                ['Tap the ', 'Share', ' icon at the bottom (or top) of your browser.'],
+                ['Scroll down and tap ', 'Add to Home Screen', '.'],
+                ['Tap ', 'Add', ' in the top-right corner to install.']
+              ]
+            : [
+                ['Open your browser menu (', '⋮', ' in the top corner).'],
+                ['Tap ', 'Install app', ' or Add to Home screen.'],
+                ['Confirm by tapping ', 'Install', '.']
+              ];
+
+          steps.forEach(function (parts) {
+            var li = document.createElement('li');
+            li.appendChild(document.createTextNode(parts[0]));
+            var strong = document.createElement('strong');
+            strong.textContent = parts[1];
+            li.appendChild(strong);
+            li.appendChild(document.createTextNode(parts[2]));
+            pwaModalSteps.appendChild(li);
+          });
+
+          pwaModal.hidden = false;
+        }
+
+        function closeInstallGuide() {
+          if (pwaModal) pwaModal.hidden = true;
+        }
+
+        function handleInstallClick() {
+          setDrawer(false);
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function (choice) {
+              if (choice && choice.outcome === 'accepted') {
+                setInstallButtonsVisible(false);
+              }
+              deferredPrompt = null;
+            }).catch(function () {});
+            return;
+          }
+          openInstallGuide();
+        }
+
+        // Show install controls right away on mobile browsers (even where beforeinstallprompt never fires, e.g. iOS Safari/Firefox)
+        if (!isStandalone) {
+          if (isMobile) setInstallButtonsVisible(true);
+        } else {
+          setInstallButtonsVisible(false);
+        }
 
         window.addEventListener('beforeinstallprompt', function (e) {
           e.preventDefault();
           deferredPrompt = e;
-          if (installBtn) installBtn.classList.add('is-visible');
+          if (!isStandalone) setInstallButtonsVisible(true);
         });
 
-        if (installBtn) {
-          installBtn.addEventListener('click', function () {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.then(function () {
-              deferredPrompt = null;
-              installBtn.classList.remove('is-visible');
-            });
+        if (installBtn) installBtn.addEventListener('click', handleInstallClick);
+        if (mobileInstallBtn) mobileInstallBtn.addEventListener('click', handleInstallClick);
+        if (pwaModalClose) pwaModalClose.addEventListener('click', closeInstallGuide);
+        if (pwaModal) {
+          pwaModal.addEventListener('click', function (e) {
+            if (e.target === pwaModal) closeInstallGuide();
           });
         }
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && pwaModal && !pwaModal.hidden) closeInstallGuide();
+        });
 
         window.addEventListener('appinstalled', function () {
           deferredPrompt = null;
-          if (installBtn) installBtn.classList.remove('is-visible');
+          setInstallButtonsVisible(false);
+          closeInstallGuide();
         });
 
         if ('serviceWorker' in navigator) {
